@@ -8,6 +8,6 @@
 1. Return `null` unless all three documents have the field filled in.
 2. Compare each pair with `compareNames`. Treat `"same"` and `"format"` as agreeing.
 3. If exactly one pair agrees, return the `label` of the third document. Otherwise return `null`.
-4. Remove the `skip` option in `test/check.test.ts` and run `npm test`. The page shows the answer by itself.
+
 
 **Next:** collect name pairs for the model.
