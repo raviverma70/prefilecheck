@@ -15,6 +15,13 @@ npm run dev
 
 Open http://localhost:3000 and press **Example dekho**. To run the tests, use `npm test`.
 
+The name pairs for the model are made with Python 3.9 or newer. The app runs without it.
+
+```powershell
+python ml/make_pairs.py
+python -m unittest discover -s ml
+```
+
 ## What it does today
 
 It names the difference instead of giving a score:
@@ -28,6 +35,10 @@ It names the difference instead of giving a score:
 | 05/08/2006 / 08/05/2006 | Day and month swapped |
 
 Everything runs in the browser. Nothing is sent or saved, and the page never asks for an Aadhaar number.
+
+## The model, in progress
+
+There is no model yet. `ml/` has the first step: a script that writes made-up name pairs, labelled as a spelling difference or a different name. [ml/README.md](ml/README.md) explains the labels.
 
 ## Limits
 
