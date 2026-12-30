@@ -10,8 +10,10 @@ import re
 from itertools import combinations
 from pathlib import Path
 
+from split_names import split_names
+
 OUTPUT = Path(__file__).parent / "data" / "pairs.csv"
-COLUMNS = ["name_a", "name_b", "label", "rule"]
+COLUMNS = ["name_a", "name_b", "label", "rule", "split"]
 
 # Common first names, one spelling each. Never add both Meena and Mina here:
 # the script would then call them different names.
@@ -56,7 +58,8 @@ SPELLING_RULES = [
 ]
 
 # A rule can land on a name of its own. Nisa is not a spelling of Nisha.
-OWN_NAMES = {"Nisa"}
+# Joya (from Zoya) and Raavi (from Ravi) were found by reading the file on Day 3.
+OWN_NAMES = {"Nisa", "Joya", "Raavi"}
 
 
 def spellings(name: str) -> list[tuple[str, str]]:
@@ -71,19 +74,24 @@ def spellings(name: str) -> list[tuple[str, str]]:
 
 
 def make_pairs(seed: int = 7) -> list[dict[str, str]]:
-    """Return as many "different" pairs as "spelling" pairs."""
-    rows = [(name, new, "spelling", rule) for name in NAMES for new, rule in spellings(name)]
-    spelling_count = len(rows)
-    rows += [(a, b, "different", "look-alike") for a, b in LOOKALIKES]
+    """Return as many "different" pairs as "spelling" pairs, in train and in test."""
+    side = split_names(NAMES, LOOKALIKES)
 
-    # Fill the rest with easy pairs. A fixed seed gives the same file every time,
+    # Shuffle all easy pairs. A fixed seed gives the same file every time,
     # so a changed score later means the code changed, not the luck.
-    rng = random.Random(seed)
     known = {frozenset(pair) for pair in LOOKALIKES}
     others = [pair for pair in combinations(NAMES, 2) if frozenset(pair) not in known]
-    others.sort(key=lambda _: rng.random())
-    needed = spelling_count - len(LOOKALIKES)
-    rows += [(a, b, "different", "random") for a, b in others[:needed]]
+    random.Random(seed).shuffle(others)
+
+    rows = []
+    for split in ("train", "test"):
+        names = [name for name in NAMES if side[name] == split]
+        spelling = [(name, new, "spelling", rule, split) for name in names for new, rule in spellings(name)]
+        lookalike = [(a, b, "different", "look-alike", split) for a, b in LOOKALIKES if side[a] == split]
+        # Both names must be on this side, or a test name would leak into train.
+        easy = [(a, b, "different", "random", split) for a, b in others if side[a] == side[b] == split]
+        needed = len(spelling) - len(lookalike)
+        rows += spelling + lookalike + easy[:needed]
 
     return [dict(zip(COLUMNS, row)) for row in rows]
 
@@ -103,6 +111,8 @@ def main() -> None:
 
     spelling = sum(pair["label"] == "spelling" for pair in pairs)
     print(f"{len(pairs)} made-up pairs: {spelling} spelling, {len(pairs) - spelling} different")
+    for split in ("train", "test"):
+        print(f"  {split}: {sum(pair['split'] == split for pair in pairs)}")
     for rule, count in count_rules(pairs).items():
         print(f"  {rule}: {count}")
 

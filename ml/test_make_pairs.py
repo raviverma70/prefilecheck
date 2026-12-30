@@ -42,9 +42,11 @@ class MakePairsTest(unittest.TestCase):
             self.assertLessEqual(set(pair), set(NAMES))
 
     def test_labels_are_balanced(self):
-        labels = [pair["label"] for pair in make_pairs()]
-        self.assertEqual(set(labels), {"spelling", "different"})
-        self.assertEqual(labels.count("spelling"), labels.count("different"))
+        for split in ("train", "test"):
+            with self.subTest(split=split):
+                labels = [pair["label"] for pair in make_pairs() if pair["split"] == split]
+                self.assertEqual(set(labels), {"spelling", "different"})
+                self.assertEqual(labels.count("spelling"), labels.count("different"))
 
     def test_saved_file_matches_the_code(self):
         # Fails when someone edits the rules and forgets to run the script again.
