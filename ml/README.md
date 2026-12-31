@@ -32,6 +32,26 @@ About 30% of the names go to test. The share of pairs is a little higher, becaus
 - **Wrong labels:** a `spelling` pair that sounds different or is two known names, or a `different` pair that sounds the same.
 - **Shared names:** a name, in any spelling, that is in both train and test.
 
+## Features
+
+A model learns from numbers, not names. `features.py` turns each pair into five numbers:
+
+| Feature | What it says | Deepak / Dipak | Ravi / Rani |
+|---|---|---|---|
+| `edit_distance` | Fewest letters to add, remove or change | 2 | 1 |
+| `shared_letters` | Share of letters in both names, 0 to 1 | 0.73 | 0.75 |
+| `same_sound` | 1 if the Soundex codes are equal | 1 | 0 |
+| `longest` | Length of the longer name | 6 | 4 |
+| `length_gap` | Difference in length | 1 | 0 |
+
+By edit distance alone, Ravi / Rani looks closer than Deepak / Dipak. The sound tells them apart.
+
+Soundex is an old public method, not one of our rules. `check_pairs.py` has its own `sound_key`, but that undoes the rules that made the pairs: on the 180 train pairs it matches the label every time. A model using it would score well here, and the score would say nothing about real names.
+
+Soundex makes mistakes. It was made for English, so it says Ravi and Rawi sound different, and Kiran and Karan sound the same.
+
+`python ml/features.py` prints the average of each feature for the train pairs. It leaves out the test pairs, so that we don't choose features by looking at them.
+
 ## Run it
 
 You need Python 3.9 or newer. Nothing to install yet.
@@ -39,6 +59,7 @@ You need Python 3.9 or newer. Nothing to install yet.
 ```powershell
 python ml/make_pairs.py
 python ml/check_pairs.py
+python ml/features.py
 python -m unittest discover -s ml
 ```
 
@@ -46,5 +67,6 @@ python -m unittest discover -s ml
 
 - The rules are our guess at how spellings vary. A good score on these pairs does not prove the model works on real documents.
 - The wrong-label check undoes the same kind of rules that made the pairs. So these pairs are easier than real ones, and the check can still miss a name it does not know, such as Joya before we added it.
+- `same_sound` is also easier here than on real names: alone, it matches the label on 169 of the 180 train pairs.
 - Typing mistakes, such as two letters swapped, are not covered.
 - Only single first names are covered, not surnames or full names.

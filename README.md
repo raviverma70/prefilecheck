@@ -15,11 +15,12 @@ npm run dev
 
 Open http://localhost:3000 and press **Example dekho**. To run the tests, use `npm test`.
 
-The name pairs for the model are made and checked with Python 3.9 or newer. The app runs without it.
+The name pairs for the model are made, checked and turned into numbers with Python 3.9 or newer. The app runs without it.
 
 ```powershell
 python ml/make_pairs.py
 python ml/check_pairs.py
+python ml/features.py
 python -m unittest discover -s ml
 ```
 
@@ -39,7 +40,7 @@ Everything runs in the browser. Nothing is sent or saved, and the page never ask
 
 ## The model, in progress
 
-There is no model yet. `ml/` has the data for it: made-up name pairs, labelled as a spelling difference or a different name, split into train and test, and checked for mistakes. [ml/README.md](ml/README.md) explains the labels, the split and the checks.
+There is no model yet. `ml/` has the data for it: made-up name pairs, labelled as a spelling difference or a different name, split into train and test, and checked for mistakes. Each pair is turned into five numbers for the model to learn from, such as edit distance and sound. [ml/README.md](ml/README.md) explains the labels, the split, the checks and the numbers.
 
 ## Limits
 
