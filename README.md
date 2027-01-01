@@ -15,12 +15,13 @@ npm run dev
 
 Open http://localhost:3000 and press **Example dekho**. To run the tests, use `npm test`.
 
-The name pairs for the model are made, checked and turned into numbers with Python 3.9 or newer. The app runs without it.
+The name pairs for the model are made, checked, turned into numbers and scored with Python 3.9 or newer. The app runs without it.
 
 ```powershell
 python ml/make_pairs.py
 python ml/check_pairs.py
 python ml/features.py
+python ml/baseline.py
 python -m unittest discover -s ml
 ```
 
@@ -42,11 +43,14 @@ Everything runs in the browser. Nothing is sent or saved, and the page never ask
 
 There is no model yet. `ml/` has the data for it: made-up name pairs, labelled as a spelling difference or a different name, split into train and test, and checked for mistakes. Each pair is turned into five numbers for the model to learn from, such as edit distance and sound. [ml/README.md](ml/README.md) explains the labels, the split, the checks and the numbers.
 
+The model has a score to beat. The rule the page uses today is right on 88 of the 108 made-up test pairs (81.5%). This says nothing yet about real documents.
+
 ## Limits
 
 - You type the details, it doesn't read photos.
 - Names must be in English letters.
 - One changed letter counts as a spelling difference, so Ravi and Rani do too, though they are different names.
+- Two changed letters in a short name count as different names, so Deepak and Dipak do too, though they are one name.
 - It can't tell you which document an office will accept. Ask your college or the official portal.
 
 ## Next
