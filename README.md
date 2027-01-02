@@ -15,13 +15,15 @@ npm run dev
 
 Open http://localhost:3000 and press **Example dekho**. To run the tests, use `npm test`.
 
-The name pairs for the model are made, checked, turned into numbers and scored with Python 3.9 or newer. The app runs without it.
+The name pairs and the model use Python 3.9 or newer and scikit-learn. The app runs without them.
 
 ```powershell
+python -m pip install -r ml/requirements.txt
 python ml/make_pairs.py
 python ml/check_pairs.py
 python ml/features.py
 python ml/baseline.py
+python ml/train.py
 python -m unittest discover -s ml
 ```
 
@@ -41,9 +43,17 @@ Everything runs in the browser. Nothing is sent or saved, and the page never ask
 
 ## The model, in progress
 
-There is no model yet. `ml/` has the data for it: made-up name pairs, labelled as a spelling difference or a different name, split into train and test, and checked for mistakes. Each pair is turned into five numbers for the model to learn from, such as edit distance and sound. [ml/README.md](ml/README.md) explains the labels, the split, the checks and the numbers.
+The page doesn't use a model yet. `ml/` has the data for one: made-up name pairs, labelled as a spelling difference or a different name, split into train and test, and checked for mistakes. Each pair is turned into five numbers for a model to learn from, such as edit distance and sound. [ml/README.md](ml/README.md) explains the labels, the split, the checks, the numbers and the scores.
 
-The model has a score to beat. The rule the page uses today is right on 88 of the 108 made-up test pairs (81.5%). This says nothing yet about real documents.
+Scores on the 108 made-up test pairs:
+
+| Rule | Right |
+|---|---|
+| The rule the page uses today | 88 (81.5%) |
+| Same sound only, no learning | 101 (93.5%) |
+| First model, logistic regression | 101 (93.5%) |
+
+The model beats the page, but it does no better than checking the sound alone. These pairs are made up, so the scores say nothing yet about real documents.
 
 ## Limits
 
@@ -55,7 +65,7 @@ The model has a score to beat. The rule the page uses today is right on 88 of th
 
 ## Next
 
-- A small model, trained in Python, to separate spelling differences from different names
+- Compare a second model, then use the better one on the page to separate spelling differences from different names
 - Hindi script and a full Hindi / English switch
 - An API and database for anonymous counts of common problems, only with consent
 - Trying it with real students

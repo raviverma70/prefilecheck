@@ -54,14 +54,14 @@ Soundex makes mistakes. It was made for English, so it says Ravi and Rawi sound 
 
 ## Baseline
 
-There is no model yet, so `baseline.py` scores the rule the page uses today: one changed letter is a spelling difference, or two when the longer name has 8 letters or more. On the 108 made-up test pairs:
+`baseline.py` scores the rule the page uses today: one changed letter is a spelling difference, or two when the longer name has 8 letters or more. On the 108 made-up test pairs:
 
 | Label | Page says `spelling` | Page says `different` |
 |---|---|---|
 | `spelling` | 40 | 14 |
 | `different` | 6 | 48 |
 
-It is right on 88 of 108 pairs, 81.5%. Always giving the same answer gets 50%. The model on Day 6 is worth using only if it beats 81.5% on these same pairs.
+It is right on 88 of 108 pairs, 81.5%. Always giving the same answer gets 50%. A model is worth using only if it beats 81.5% on these same pairs.
 
 - The 6 are the worse mistake. The page tells a student it is only a spelling difference when the names are different.
 - On the 180 train pairs the same rule gets 68.9%. Train has a larger share of look-alike names, and 108 pairs are few, so one pair moves the test score by almost 1%. A small win over the baseline would prove little.
@@ -70,15 +70,41 @@ It is right on 88 of 108 pairs, 81.5%. Always giving the same answer gets 50%. T
 
 `python ml/baseline.py` lists mistakes from train only. If we read the test mistakes and built the model around them, its test score would not be fair.
 
+## First model
+
+`train.py` trains logistic regression on the 180 train pairs. It learns one weight per feature. On the 108 made-up test pairs:
+
+| Rule | Right | Accuracy | Different names called `spelling` | Spellings called `different` |
+|---|---|---|---|---|
+| Page rule | 88 | 81.5% | 6 | 14 |
+| Same sound only | 101 | 93.5% | 1 | 6 |
+| Logistic regression | 101 | 93.5% | 1 | 6 |
+
+"Same sound only" is the `same_sound` feature with no learning. The model gives the same answer on all 108 pairs, so with these five features it adds nothing to Soundex.
+
+| Feature | Weight |
+|---|---|
+| `edit_distance` | -1.29 |
+| `shared_letters` | 0.74 |
+| `same_sound` | 1.97 |
+| `longest` | 0.33 |
+| `length_gap` | 0.31 |
+
+A weight above 0 pushes the answer to `spelling`, below 0 to `different`. The features are brought to one scale first, so a bigger weight means a stronger push.
+
+If you change the features or the pairs, run `train.py` again and update these numbers.
+
 ## Run it
 
-You need Python 3.9 or newer. Nothing to install yet.
+You need Python 3.9 or newer. Only `train.py` and its tests need scikit-learn.
 
 ```powershell
+python -m pip install -r ml/requirements.txt
 python ml/make_pairs.py
 python ml/check_pairs.py
 python ml/features.py
 python ml/baseline.py
+python ml/train.py
 python -m unittest discover -s ml
 ```
 
